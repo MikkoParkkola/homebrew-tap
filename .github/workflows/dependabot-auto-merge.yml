@@ -38,6 +38,10 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # GitHub refuses a token-made merge that changes workflow files unless the
+      # token has actions: write; every Dependabot PR here bumps action pins.
+      # The same permission starts CI on main after the merge.
+      actions: write
     steps:
       - name: Merge a CI-verified Dependabot patch or minor update
         env:
@@ -66,9 +70,12 @@ jobs:
           [ "${#numbers[@]}" -eq 1 ] || hold "no single open Dependabot PR has head $HEAD_SHA"
           pr="${numbers[0]}"
 
-          # 2. Provenance bound to HEAD_SHA itself.
-          [ "$(api "repos/$REPO/pulls/$pr" --jq '.commits')" = 1 ] || hold "PR #$pr is not a single commit"
-          [ "$(api "repos/$REPO/pulls/$pr" --jq '.head.sha')" = "$HEAD_SHA" ] || hold "PR #$pr head moved past $HEAD_SHA"
+          # 2. Provenance bound to HEAD_SHA itself. Each read lands in a variable
+          #    first, so an API error fails the job instead of passing as a hold.
+          commits="$(api "repos/$REPO/pulls/$pr" --jq '.commits')"
+          live_head="$(api "repos/$REPO/pulls/$pr" --jq '.head.sha')"
+          [ "$commits" = 1 ] || hold "PR #$pr is not a single commit"
+          [ "$live_head" = "$HEAD_SHA" ] || hold "PR #$pr head moved past $HEAD_SHA"
           prov="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '"\(.author.login) \(.committer.login) \(.commit.verification.verified) \(.commit.verification.reason)"')"
           [ "$prov" = "dependabot[bot] web-flow true valid" ] || hold "commit $HEAD_SHA provenance is '$prov'"
 
@@ -83,16 +90,24 @@ jobs:
           [ "$all_types" -eq "$deps" ] || hold "$deps dependencies but $all_types update types"
           [ "$types" -eq "$deps" ] || hold "not every update is semver patch or minor"
 
-          # 4. The change is only action pin lines in existing workflow files.
-          files="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq '[.[] | select((.filename | test("^\\.github/workflows/[^/]+\\.ya?ml$")) and .status == "modified" and (.patch // "") != "")] | length')"
-          total="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq 'length')"
-          [ "$total" -ge 1 ] && [ "$files" -eq "$total" ] || hold "PR #$pr changes something other than workflow files"
-          other="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq '[.[].patch | split("\n")[] | select(test("^[+-]") and (test("^(\\+\\+\\+|---)") | not) and (test("^[+-][[:space:]]*(-[[:space:]]+)?uses:[[:space:]]") | not))] | length')"
+          # 4. The change, read from the tested commit itself, is only action pin
+          #    lines in existing workflow files. The commit endpoint lists up to
+          #    300 files; hold if the list could be truncated.
+          total="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '.files | length')"
+          files="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '[.files[] | select((.filename | test("^\\.github/workflows/[^/]+\\.ya?ml$")) and .status == "modified" and (.patch // "") != "")] | length')"
+          other="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '[.files[].patch // "" | split("\n")[] | select(test("^[+-]") and (test("^(\\+\\+\\+|---)") | not) and (test("^[+-][[:space:]]*(-[[:space:]]+)?uses:[[:space:]]") | not))] | length')"
+          [ "$total" -ge 1 ] && [ "$total" -lt 300 ] || hold "commit $HEAD_SHA changes $total files"
+          [ "$files" -eq "$total" ] || hold "PR #$pr changes something other than workflow files"
           [ "$other" -eq 0 ] || hold "PR #$pr changes lines other than action pins"
 
           # 5. One-shot merge of exactly the tested head. If the call errors,
-          #    check whether it landed anyway before reporting failure.
+          #    accept it only if the PR did merge at this same head.
           if ! gh pr merge "$pr" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"; then
-            [ "$(api "repos/$REPO/pulls/$pr" --jq '.merged')" = true ] && exit 0
-            exit 1
+            after="$(api "repos/$REPO/pulls/$pr" --jq '"\(.merged) \(.head.sha)"')"
+            [ "$after" = "true $HEAD_SHA" ] || exit 1
           fi
+
+          # 6. A merge made with this token starts no push workflows, so run CI
+          #    on the new main explicitly. A failed dispatch only warns.
+          gh workflow run CI --repo "$REPO" --ref "$DEFAULT_BRANCH" \
+            || echo "::warning::could not start CI on $DEFAULT_BRANCH after merging PR #$pr"
