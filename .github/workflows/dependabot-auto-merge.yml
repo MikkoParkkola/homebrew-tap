@@ -38,9 +38,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      # GitHub refuses a token-made merge that changes workflow files unless the
-      # token has actions: write; every Dependabot PR here bumps action pins.
-      # The same permission starts CI on main after the merge.
+      # Needed only to start CI on main after the merge (step 6). The merge itself
+      # works without it, including for PRs that change workflow files: tested
+      # on a probe repo on 2026-12-02 (direct merge and armed auto-merge).
       actions: write
     steps:
       - name: Merge a CI-verified Dependabot patch or minor update
