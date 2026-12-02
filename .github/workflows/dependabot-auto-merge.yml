@@ -1,84 +1,98 @@
 name: Dependabot auto-merge
 
-# Hands-off dependency maintenance: auto-merge patch + minor dependabot PRs once
-# CI passes. Major bumps are deliberately LEFT OPEN for human review, because a
-# major can change behaviour silently and someone should decide whether to adapt
-# to it — and whether it brings capabilities worth using.
+# Merges a Dependabot patch or minor update only after CI has passed on exactly
+# the commit being merged. Majors and anything unusual stay open for a human.
 #
-# The trigger is pull_request since GitHub blocks pull_request_target in public
-# repos from 2026-12-02. With pull_request, this file and its action pins are
-# read from the PR, so the write token is kept away from third-party code:
-# - `metadata` runs dependabot/fetch-metadata holding a read-only token.
-# - `auto-merge` holds the write token, has no `uses:` steps, runs only gh,
-#   and skips any PR that changes a fetch-metadata pin (that PR's metadata
-#   came from the very action version it proposes).
-# Fork PRs only ever get a read-only token, both jobs skip runs Dependabot did
-# not trigger, and the PR's files are never checked out.
+# Why workflow_run: main has no required status checks (the hourly
+# sync-trvl-formula.yml job and formula bumps push straight to main, which
+# required checks would block), so `gh pr merge --auto` would merge at once,
+# before CI. This job starts only when the "CI" workflow completes, and GitHub
+# always runs the default-branch copy of this file, so a pull request cannot
+# change the gate. It checks nothing out, runs no third-party action, and reads
+# every event value through env.
+#
+# Provenance has two halves: the CI run for this head was started by a push from
+# dependabot[bot] (job condition), and the head is the PR's only commit, authored
+# by dependabot[bot], committed and signed by GitHub (web-flow).
 
-on: pull_request
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions: {}
 
-jobs:
-  metadata:
-    runs-on: avrea-ubuntu-latest-4-vcpu
-    if: ${{ github.actor == 'dependabot[bot]' }}
-    # Bounds a hung action: on timeout auto-merge still runs and holds the PR.
-    timeout-minutes: 5
-    outputs:
-      update-type: ${{ steps.meta.outputs.update-type }}
-    permissions:
-      pull-requests: read
-      contents: read
-    steps:
-      - name: Fetch dependabot metadata
-        id: meta
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+concurrency:
+  group: dependabot-merge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
 
-  auto-merge:
-    needs: metadata
-    # Runs for every Dependabot update, so it can also switch auto-merge back
-    # off when a later push makes the PR ineligible. always(): it also runs when
-    # metadata fails, and the empty update type then holds the PR.
-    if: ${{ always() && github.actor == 'dependabot[bot]' }}
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: avrea-ubuntu-latest-4-vcpu
+    timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Auto-merge patch + minor, hold everything else
+      - name: Merge a CI-verified Dependabot patch or minor update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RERUN_BY: ${{ github.event.workflow_run.triggering_actor.login }}
         run: |
           set -euo pipefail
+          echo "CI run for $HEAD_SHA by dependabot[bot]; run triggered by ${RERUN_BY:-unknown}"
+
           hold() {
             echo "::notice::Held for a human: $1"
-            # Head and arming state in one read; any gh error fails the job.
-            state="$(gh pr view "$PR_URL" --json headRefOid,autoMergeRequest --jq '"\(.headRefOid) \(.autoMergeRequest != null)"')"
-            # A newer push owns the decision and gets its own run; never undo its arming.
-            if [ "${state% *}" != "$HEAD_SHA" ]; then
-              exit 0
-            fi
-            # An earlier push may have armed auto-merge for this head; switch it off.
-            if [ "${state#* }" = true ]; then
-              gh pr merge --disable-auto "$PR_URL"
-            fi
             exit 0
           }
-          case "$UPDATE_TYPE" in
-            version-update:semver-patch | version-update:semver-minor) ;;
-            *) hold "update type is '${UPDATE_TYPE}'" ;;
-          esac
-          # An unreadable diff is a hold too: no merge, and an earlier arming is undone.
-          pr_diff="$(gh pr diff "$PR_URL")" || hold "the PR diff could not be read"
-          # Here-string, not a pipe: under pipefail an early-exiting grep -q could SIGPIPE the writer.
-          if grep -Eq '^[+-].*dependabot/fetch-metadata@' <<< "$pr_diff"; then
-            hold "it changes a dependabot/fetch-metadata pin"
+
+          api() {
+            gh api -H "X-GitHub-Api-Version: 2022-11-28" "$@"
+          }
+
+          # 1. Exactly one open, non-draft Dependabot PR from this repo into the
+          #    default branch whose head is the commit CI just passed.
+          prs="$(api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq "[.[] | select(.state == \"open\" and .draft == false and .head.sha == \"$HEAD_SHA\" and .head.repo.full_name == \"$REPO\" and .base.ref == \"$DEFAULT_BRANCH\" and .user.login == \"dependabot[bot]\") | .number] | map(tostring) | join(\" \")")"
+          read -r -a numbers <<< "$prs"
+          [ "${#numbers[@]}" -eq 1 ] || hold "no single open Dependabot PR has head $HEAD_SHA"
+          pr="${numbers[0]}"
+
+          # 2. Provenance bound to HEAD_SHA itself.
+          [ "$(api "repos/$REPO/pulls/$pr" --jq '.commits')" = 1 ] || hold "PR #$pr is not a single commit"
+          [ "$(api "repos/$REPO/pulls/$pr" --jq '.head.sha')" = "$HEAD_SHA" ] || hold "PR #$pr head moved past $HEAD_SHA"
+          prov="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '"\(.author.login) \(.committer.login) \(.commit.verification.verified) \(.commit.verification.reason)"')"
+          [ "$prov" = "dependabot[bot] web-flow true valid" ] || hold "commit $HEAD_SHA provenance is '$prov'"
+
+          # 3. Every dependency record in the signed commit message carries an
+          #    explicit patch or minor update type.
+          msg="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '.commit.message')"
+          block="$(awk '/^updated-dependencies:$/ {on = 1; next} on && /^\.\.\.$/ {exit} on' <<< "$msg")"
+          deps="$(grep -c -- '^- dependency-name:' <<< "$block" || true)"
+          types="$(grep -cE '^  update-type: version-update:semver-(patch|minor)$' <<< "$block" || true)"
+          all_types="$(grep -c '^  update-type:' <<< "$block" || true)"
+          [ "$deps" -ge 1 ] || hold "no updated-dependencies records in $HEAD_SHA"
+          [ "$all_types" -eq "$deps" ] || hold "$deps dependencies but $all_types update types"
+          [ "$types" -eq "$deps" ] || hold "not every update is semver patch or minor"
+
+          # 4. The change is only action pin lines in existing workflow files.
+          files="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq '[.[] | select((.filename | test("^\\.github/workflows/[^/]+\\.ya?ml$")) and .status == "modified" and (.patch // "") != "")] | length')"
+          total="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq 'length')"
+          [ "$total" -ge 1 ] && [ "$files" -eq "$total" ] || hold "PR #$pr changes something other than workflow files"
+          other="$(api "repos/$REPO/pulls/$pr/files?per_page=100" --jq '[.[].patch | split("\n")[] | select(test("^[+-]") and (test("^(\\+\\+\\+|---)") | not) and (test("^[+-][[:space:]]*(-[[:space:]]+)?uses:[[:space:]]") | not))] | length')"
+          [ "$other" -eq 0 ] || hold "PR #$pr changes lines other than action pins"
+
+          # 5. One-shot merge of exactly the tested head. If the call errors,
+          #    check whether it landed anyway before reporting failure.
+          if ! gh pr merge "$pr" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"; then
+            [ "$(api "repos/$REPO/pulls/$pr" --jq '.merged')" = true ] && exit 0
+            exit 1
           fi
-          # Only the head this run judged may merge; a newer push gets its own run.
-          gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          UPDATE_TYPE: ${{ needs.metadata.outputs.update-type }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
