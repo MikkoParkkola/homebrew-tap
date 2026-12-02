@@ -104,14 +104,22 @@ jobs:
           [ "$total" -ge 1 ] && [ "$total" -lt 300 ] || hold "commit $HEAD_SHA changes $total files"
           [ "$files" -eq "$total" ] || hold "PR #$pr changes something other than workflow files"
           [ "$other" -eq 0 ] || hold "PR #$pr changes lines other than action pins"
-          # Removed and added lines pair up one to one in order, and each pair
-          # names the same action before the "@": only the version may change.
-          # shellcheck disable=SC2016 # $l, $r, $a are jq variables, not shell ones.
-          unpaired="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '[.files[] | (.patch // "" | split("\n")) as $l
-            | [$l[] | select(test("^-") and (test("^---") | not)) | .[1:] | sub("@.*$"; "")] as $r
-            | [$l[] | select(test("^\\+") and (test("^\\+\\+\\+") | not)) | .[1:] | sub("@.*$"; "")] as $a
-            | select($r != $a)] | length')"
-          [ "$unpaired" -eq 0 ] || hold "PR #$pr adds, removes or swaps an action instead of re-pinning it"
+          # Each contiguous block of changed lines must be k removals followed by
+          # k additions, pairwise naming the same action before the "@": only the
+          # version may change, in place. An action moved, added or dropped holds.
+          # shellcheck disable=SC2016 # $x, $r, $k are jq variables, not shell ones.
+          unpaired="$(api "repos/$REPO/commits/$HEAD_SHA" --jq '[.files[] | (.patch // "" | split("\n"))
+            | reduce .[] as $x ({cur: [], out: []};
+                if ($x | test("^[+-]")) and ($x | test("^(\\+\\+\\+|---)") | not)
+                then .cur += [$x]
+                else (if (.cur | length) > 0 then .out += [.cur] | .cur = [] else . end) end)
+            | (if (.cur | length) > 0 then .out + [.cur] else .out end)[]
+            | . as $r | ($r | length / 2 | floor) as $k
+            | select(($r | length) % 2 == 1
+                or ([$r[0:$k][] | select(startswith("-") | not)] | length) > 0
+                or ([$r[$k:][] | select(startswith("+") | not)] | length) > 0
+                or ([range(0; $k) | select(($r[.][1:] | sub("@.*$"; "")) != ($r[. + $k][1:] | sub("@.*$"; "")))] | length) > 0)] | length')"
+          [ "$unpaired" -eq 0 ] || hold "PR #$pr adds, removes, moves or swaps an action instead of re-pinning it"
 
           # 5. One-shot merge of exactly the tested head. If the call errors,
           #    accept it only if the PR did merge at this same head.
