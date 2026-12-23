@@ -64,8 +64,9 @@ class UpdateTrvlFormulaTest < Minitest::Test
       updated = File.read(formula)
       PLATFORMS.each_with_index do |platform, index|
         filename = "trvl_9.9.9_#{platform}.tar.gz"
+        digest = (index + 1).to_s * 64
         assert_includes updated, "/v9.9.9/#{filename}"
-        assert_includes updated, %Q(sha256 "#{(index + 1).to_s * 64}")
+        assert_includes updated, %Q(sha256 "#{digest}")
       end
     end
   end
@@ -219,7 +220,8 @@ class UpdateTrvlFormulaTest < Minitest::Test
 
   def checksums(version = "1.21.0")
     PLATFORMS.each_with_index.map do |platform, index|
-      "#{(index + 1).to_s * 64}  trvl_#{version}_#{platform}.tar.gz\n"
+      digest = (index + 1).to_s * 64
+      "#{digest}  trvl_#{version}_#{platform}.tar.gz\n"
     end.join
   end
 
@@ -243,7 +245,8 @@ class UpdateTrvlFormulaTest < Minitest::Test
         old_url = "https://github.com/MikkoParkkola/trvl/releases/download/v1.20.0/trvl_1.20.0_#{platform}.tar.gz"
         new_url = "https://github.com/MikkoParkkola/trvl/releases/download/v1.21.0/trvl_1.21.0_#{platform}.tar.gz"
         old_pair = %Q(url "#{old_url}"\n      sha256 "#{"0" * 64}")
-        new_pair = %Q(url "#{new_url}"\n      sha256 "#{(index + 1).to_s * 64}")
+        digest = (index + 1).to_s * 64
+        new_pair = %Q(url "#{new_url}"\n      sha256 "#{digest}")
         assert_includes expected, old_pair
         expected.sub!(old_pair, new_pair)
         assert_includes actual, new_pair
