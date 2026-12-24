@@ -3,30 +3,30 @@ class McpGateway < Formula
   homepage "https://github.com/MikkoParkkola/mcp-gateway"
   # Required because the artifact basename ends in the architecture (arm64/x86_64),
   # which a clean Homebrew install can otherwise mis-detect as the version.
-  version "3.5.4"
+  version "3.5.5"
   # Mixed, per-file licensing (PolyForm-Noncommercial default + MIT core);
   # SPDX can't express it. See LICENSES.md / COMMERCIAL.md.
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.4/mcp-gateway-darwin-arm64"
-      sha256 "d20dd41946ccfe3052c55d70487defbe7e3e11e7e146f122fe0f1ad73deccc70"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.5/mcp-gateway-darwin-arm64"
+      sha256 "56f138a045b2cb15fa57410f62ed98a2389c676c4fad1c50ebe690115fe91aef"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.4/mcp-gateway-darwin-x86_64"
-      sha256 "d03df60670e9ca37f5387aa8c1f8a7e982164379305cda3c882062f5d66d83cf"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.5/mcp-gateway-darwin-x86_64"
+      sha256 "94b6205bcbc26a624be5e04bc0db395164d156f798265067c58b31a8b1546c6f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.4/mcp-gateway-linux-aarch64"
-      sha256 "2af3365b3e02229037692059574d9817fc7b2140531dddede91f6f4629dc2233"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.5/mcp-gateway-linux-aarch64"
+      sha256 "8df12c61435be5282ff44fa1bdfa307dbae36197ece1b0cc9bff0ed03dc87fbf"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.4/mcp-gateway-linux-x86_64"
-      sha256 "3870288c75cc311e5d0e89870d58a21adc3c7b73810c9b3432facd433ce63b41"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.5/mcp-gateway-linux-x86_64"
+      sha256 "a390fdc2e8243a5f8bceae7b79d46f71a39e32b4ca81067b4e0e567f2b17d2c0"
     end
   end
 
@@ -55,6 +55,6 @@ class McpGateway < Formula
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/mcp-gateway --version")
+    assert_match version.to_s, shell_output("#{bin/"mcp-gateway"} --version")
   end
 end
