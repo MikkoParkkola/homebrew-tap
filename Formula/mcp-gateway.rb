@@ -3,30 +3,30 @@ class McpGateway < Formula
   homepage "https://github.com/MikkoParkkola/mcp-gateway"
   # Required because the artifact basename ends in the architecture (arm64/x86_64),
   # which a clean Homebrew install can otherwise mis-detect as the version.
-  version "3.5.6"
+  version "3.5.7"
   # Mixed, per-file licensing (PolyForm-Noncommercial default + MIT core);
   # SPDX can't express it. See LICENSES.md / COMMERCIAL.md.
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.6/mcp-gateway-darwin-arm64"
-      sha256 "b623906e9f8150bdda90eb49636d255c554ea997f0794380d9a67931d449d760"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.7/mcp-gateway-darwin-arm64"
+      sha256 "eeff0788379bdff29c956e2d652b72bd41c493a3af2b43ec6c87c7c504521711"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.6/mcp-gateway-darwin-x86_64"
-      sha256 "94f5c310a10ff45756646d44b31b43f5dfe3bd03af5f4ac97694eb9385e9b2eb"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.7/mcp-gateway-darwin-x86_64"
+      sha256 "aec7d1af4f3372e4b4ac48f0cd7dc904834c965c48410b5fb43c971cc7b0cf46"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.6/mcp-gateway-linux-aarch64"
-      sha256 "66d20bf58b2b66a440f68bb81364a5e2b4a9a54940644b87a9267d6b9e4c72bd"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.7/mcp-gateway-linux-aarch64"
+      sha256 "183bc9137d9b5c82a5b6538bd028e5a914aa48143eca0e396a8a6b13dfe43136"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.6/mcp-gateway-linux-x86_64"
-      sha256 "a1f5c8fb7e05453d8bd6579d00295309fe679665ededbfdd3e6153fb3479eae4"
+      url "https://github.com/MikkoParkkola/mcp-gateway/releases/download/v3.5.7/mcp-gateway-linux-x86_64"
+      sha256 "4ca7b52a0c3196245ea7705e5764757b3199f2547cf873c56642741b3bfaa900"
     end
   end
 
