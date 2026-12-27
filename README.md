@@ -26,7 +26,7 @@ run otherwise. On older Homebrew versions, skip it.
 | [`trvl`](https://github.com/MikkoParkkola/trvl) | AI travel agent — Google Flights, Hotels, ground transport, MCP server, 33 CLI commands |
 | [`axterminator`](https://github.com/MikkoParkkola/axterminator) | Background-first macOS GUI automation, MCP server, 30 tools, audio/camera capture |
 | [`mcp-gateway`](https://github.com/MikkoParkkola/mcp-gateway) | Universal MCP gateway — single-port multiplexing, ~95% context-token savings |
-| [`nab`](https://github.com/MikkoParkkola/nab) | Token-optimized HTTP client for LLMs — fetches any URL as clean markdown |
+| [`nab`](https://github.com/MikkoParkkola/nab) | Give it any URL and get structured text that an LLM can read: web pages, documents, feeds, pictures, audio and video |
 | [`nowifi`](https://github.com/MikkoParkkola/nowifi) | One-command captive-portal bypass, 43 techniques, restores everything on Ctrl+C |
 | **[`stack`](#sovereign-stack)** | **Metapackage — one command installs everything above** |
 
