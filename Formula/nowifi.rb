@@ -9,23 +9,23 @@ class Nowifi < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.3/nowifi-darwin-arm64.tar.gz"
-      sha256 "2c8848ce2104e3dd3622505ca97fa8c1f6ade6d257282b86c65d7861626f84e5"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.4/nowifi-darwin-arm64.tar.gz"
+      sha256 "1cafe94a3ce04a1b47de5ee38afb43052aad201e7b0b5d6f3beabb08d2cbc474"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.3/nowifi-darwin-amd64.tar.gz"
-      sha256 "feeee79a07622b58759670a6f3cb064f269992195cbf3e1fecfa99ca411ad41b"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.4/nowifi-darwin-amd64.tar.gz"
+      sha256 "1b5e7fc79a7fd56f453574432e9a13835c06a0e76de7f4397bffb75473a3c01a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.3/nowifi-linux-arm64.tar.gz"
-      sha256 "de4b56526aa1c9ff7e4208de336424084c227e601c786235d12a8f5276b9521e"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.4/nowifi-linux-arm64.tar.gz"
+      sha256 "a2b667b29371a42132dce30a0c5d2d01f92d53f8f246f9c1e9caed2f8170f849"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.3/nowifi-linux-amd64.tar.gz"
-      sha256 "a33feddf7206d28cc4bebafe45078b6ceb30b568ed5d3c8c2858b021747cefce"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.16.4/nowifi-linux-amd64.tar.gz"
+      sha256 "6e3646d7659b9965cde9b773cfc385380e250d70889f33e6125aa2c19b018eba"
     end
   end
 
