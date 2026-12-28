@@ -5,14 +5,11 @@
 class Nowifi < Formula
   desc "Captive portal bypass and Wi-Fi password recovery for macOS and Linux"
   homepage "https://github.com/MikkoParkkola/nowifi"
-  version "0.18.0"
   license "AGPL-3.0-or-later"
 
   depends_on "aircrack-ng"
   depends_on "dnscrypt-proxy"
-  depends_on "hans"
   depends_on "hashcat"
-  depends_on "hcxdumptool"
   depends_on "hcxtools"
   depends_on "iodine"
   depends_on "reaver"
