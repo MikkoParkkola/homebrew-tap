@@ -8,6 +8,15 @@ class Nowifi < Formula
   version "0.18.0"
   license "AGPL-3.0-or-later"
 
+  depends_on "aircrack-ng"
+  depends_on "dnscrypt-proxy"
+  depends_on "hans"
+  depends_on "hashcat"
+  depends_on "hcxdumptool"
+  depends_on "hcxtools"
+  depends_on "iodine"
+  depends_on "reaver"
+
   on_macos do
     on_arm do
       url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.18.0/nowifi-darwin-arm64.tar.gz"
@@ -30,28 +39,17 @@ class Nowifi < Formula
     end
   end
 
-  depends_on "aircrack-ng"
-  depends_on "hashcat"
-  depends_on "hcxtools"
-  depends_on "hcxdumptool"
-  depends_on "reaver"
-  depends_on "iodine"
-  depends_on "hans"
-  depends_on "dnscrypt-proxy"
-
   def install
     pattern = OS.mac? ? "nowifi-darwin-*" : "nowifi-linux-*"
     binary = Dir[pattern].first
     odie "no nowifi binary in tarball" unless binary
     bin.install binary => "nowifi"
-    return unless OS.mac?
+    if OS.mac?
+      helper = Dir["nowifi-helper-darwin-*"].first
+      odie "no nowifi privileged helper in macOS tarball" unless helper
+      bin.install helper => "nowifi-helper"
+    end
 
-    helper = Dir["nowifi-helper-darwin-*"].first
-    odie "no nowifi privileged helper in macOS tarball" unless helper
-    bin.install helper => "nowifi-helper"
-  end
-
-  def post_install
     # Complete supported offline preparation while the machine is online.
     system bin/"nowifi", "tools", "install", "--all", "--yes"
   end
