@@ -5,53 +5,48 @@
 class Nowifi < Formula
   desc "Captive portal bypass and Wi-Fi password recovery for macOS and Linux"
   homepage "https://github.com/MikkoParkkola/nowifi"
-  version "0.17.0"
   license "AGPL-3.0-or-later"
+
+  depends_on "aircrack-ng"
+  depends_on "dnscrypt-proxy"
+  depends_on "hashcat"
+  depends_on "hcxtools"
+  depends_on "iodine"
+  depends_on "reaver"
 
   on_macos do
     on_arm do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.17.0/nowifi-darwin-arm64.tar.gz"
-      sha256 "8460790e7ca28d1859d34c45845c0d448688048c7924186c6cd5ed3a5da84234"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.18.0/nowifi-darwin-arm64.tar.gz"
+      sha256 "db84fb8605938238d85b40fd52f238b99ab0cada9b2cf37591f780849a4b272e"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.17.0/nowifi-darwin-amd64.tar.gz"
-      sha256 "4a13a895317b9b33b2088917fd76ee4daa806ed50689fdfd13b6ef9cf76e8ea5"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.18.0/nowifi-darwin-amd64.tar.gz"
+      sha256 "237213a145f432b3f9ccc8c70ff67aec97ddfa191fcf588489f91327ed1091e5"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.17.0/nowifi-linux-arm64.tar.gz"
-      sha256 "6a3b806dd2d088bc3ddd7317c2b191020c88d13e7e1597a438edc6f1fabc670c"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.18.0/nowifi-linux-arm64.tar.gz"
+      sha256 "6383fe17e6dd1455e141bf2e3aa5697d79fd9e3a73215b371c7599f351b58b11"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.17.0/nowifi-linux-amd64.tar.gz"
-      sha256 "5ef4897946e974270e890a581f0c858daadef766c0ac521011f3a71ef8afd551"
+      url "https://github.com/MikkoParkkola/nowifi/releases/download/v0.18.0/nowifi-linux-amd64.tar.gz"
+      sha256 "2c89ee2349bbc2ad2d91deb3d42733abbba66043c9b165eb9aa826acaf22918e"
     end
   end
-
-  depends_on "aircrack-ng"
-  depends_on "hashcat"
-  depends_on "hcxtools"
-  depends_on "hcxdumptool"
-  depends_on "reaver"
-  depends_on "iodine"
-  depends_on "hans"
-  depends_on "dnscrypt-proxy"
 
   def install
     pattern = OS.mac? ? "nowifi-darwin-*" : "nowifi-linux-*"
     binary = Dir[pattern].first
     odie "no nowifi binary in tarball" unless binary
     bin.install binary => "nowifi"
-    return unless OS.mac?
+    if OS.mac?
+      helper = Dir["nowifi-helper-darwin-*"].first
+      odie "no nowifi privileged helper in macOS tarball" unless helper
+      bin.install helper => "nowifi-helper"
+    end
 
-    helper = Dir["nowifi-helper-darwin-*"].first
-    odie "no nowifi privileged helper in macOS tarball" unless helper
-    bin.install helper => "nowifi-helper"
-  end
-
-  def post_install
     # Complete supported offline preparation while the machine is online.
     system bin/"nowifi", "tools", "install", "--all", "--yes"
   end
