@@ -10,16 +10,16 @@ class Trvl < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.40.0/trvl_1.40.0_darwin_amd64.tar.gz"
-      sha256 "818d22c086fab8ad6fd3b342092feb5555d7027160360234d8af2e7929f40a4a"
+      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.41.0/trvl_1.41.0_darwin_amd64.tar.gz"
+      sha256 "f5242918d86af92d47d860274ff86294bb955a26c9a52e18a1686a0b385ec8e4"
 
       define_method(:install) do
         bin.install "trvl"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.40.0/trvl_1.40.0_darwin_arm64.tar.gz"
-      sha256 "ee4a5292da8ec55d81b058d97c6af52b944ff8d40121cec6b0e7f38c29138bdc"
+      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.41.0/trvl_1.41.0_darwin_arm64.tar.gz"
+      sha256 "9cee6e1879212f3e09ae9e0407dd27b4a2324556980bacb5f0cebdf10588a3eb"
 
       define_method(:install) do
         bin.install "trvl"
@@ -29,15 +29,15 @@ class Trvl < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.40.0/trvl_1.40.0_linux_amd64.tar.gz"
-      sha256 "811d316110a2b313747a597c10061ef0105a1bd6a68dff0b8d06f11e6ad59532"
+      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.41.0/trvl_1.41.0_linux_amd64.tar.gz"
+      sha256 "570970999e554c40501af9a91cd59f2c3999fb5433e2120243b3b813e724b545"
       define_method(:install) do
         bin.install "trvl"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.40.0/trvl_1.40.0_linux_arm64.tar.gz"
-      sha256 "b354bdc0d1f2062dc7865a95e7f8f634fc2b29734dc777be7c7ae93ae404b915"
+      url "https://github.com/MikkoParkkola/trvl/releases/download/v1.41.0/trvl_1.41.0_linux_arm64.tar.gz"
+      sha256 "7ae7bf082a06aee2eec035f75a740260c94a37a15d1f6b89d5175f43018ddc46"
       define_method(:install) do
         bin.install "trvl"
       end
