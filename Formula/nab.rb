@@ -5,23 +5,23 @@ class Nab < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.0/nab-aarch64-apple-darwin"
-      sha256 "668ee43a3f46cf7d1d1828f44c3a93c77237b8cfecf88916aabb9090cddd2cfb"
+      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.1/nab-aarch64-apple-darwin"
+      sha256 "f899c71ccc9e2541e71920b431552b77b8105fee37a225740fe257db92320f29"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.0/nab-x86_64-apple-darwin"
-      sha256 "b3278a5ee3994d984e2450bffb0d9577e8f24791b63f75a753e4226884cd1727"
+      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.1/nab-x86_64-apple-darwin"
+      sha256 "9e8ecca43d206bfbc93d5aadac7bd9211babfcb930e7c72150662935b2ca06c5"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.0/nab-aarch64-unknown-linux-gnu"
-      sha256 "0e2a5cefe0600430425859399a86c8954f9f9463bbdf72a17fec991c67499bbf"
+      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.1/nab-aarch64-unknown-linux-gnu"
+      sha256 "87ec36a182633c8cfa6cc0e227570533df5f52ba24e4bd921d610a78767ad161"
     end
     on_intel do
-      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.0/nab-x86_64-unknown-linux-gnu"
-      sha256 "6d355ae16161e41957f0136c1e2ae27f4ca83f1f049c19b22989efca36e4285f"
+      url "https://github.com/MikkoParkkola/nab/releases/download/v0.17.1/nab-x86_64-unknown-linux-gnu"
+      sha256 "49556b12af39465de34dabdb5a4956d8f870fb1e235d7ae573f9e6738e2d3782"
     end
   end
 
