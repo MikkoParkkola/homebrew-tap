@@ -1,8 +1,8 @@
 class Axterminator < Formula
   desc "Background-first macOS GUI automation with MCP server support"
   homepage "https://github.com/MikkoParkkola/axterminator"
-  url "https://github.com/MikkoParkkola/axterminator/archive/refs/tags/v0.12.1.tar.gz"
-  sha256 "f82607ad16b186358d4545c60dc0ff683798d622eb217ed6a3b767a8c6843101"
+  url "https://github.com/MikkoParkkola/axterminator/archive/refs/tags/v0.13.1.tar.gz"
+  sha256 "1a3d49b495e17bfadb25dd24987fb25258ce3e0a15c0d0abee40ee1d2750c0d6"
   license :cannot_represent
 
   depends_on "rust" => :build
